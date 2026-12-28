@@ -18,7 +18,7 @@ Patram 1.5 reads a document. Thumbproof gives every value one of three marks:
 
 ## Results
 
-290 test pages, 1,528 questions. The settings were [frozen](https://github.com/AK-deploy/thumbproof/commit/880e2e1) first, and the pages were scored once.
+290 test pages, 1,528 questions. The settings were [frozen](https://github.com/AK-deploy/thumbproof/commit/880e2e1) before the first test page was scored, and have not changed since.
 
 **Patram gave 1,252 answers and 92 were wrong. Thumbproof signs 79% of them, and 16 of the 92 get through.**
 
@@ -34,12 +34,12 @@ Patram 1.5 reads a document. Thumbproof gives every value one of three marks:
 
 By test set:
 
-| Test set | Questions | Patram wrong | Accepted | Wrong among them |
+| Test set | Answers | Patram wrong | Accepted | Wrong among them |
 |---|--:|--:|--:|--:|
-| Our worn Indian pages, 70 pages | 672 | 29 | 502 (87%) | 4 (0.8%) |
-| CORD v2 receipts, 100 pages | 496 | 36 | 244 (78%) | 5 (2.0%) |
-| SROIE receipts, 120 pages | 360 | 27 | 247 (69%) | 7 (2.8%) |
-| All, 290 pages | 1528 | 92 | 993 (79%) | 16 (1.6%) |
+| Our worn Indian pages, 70 pages | 579 | 29 | 502 (87%) | 4 (0.8%) |
+| CORD v2 receipts, 100 pages | 314 | 36 | 244 (78%) | 5 (2.0%) |
+| SROIE receipts, 120 pages | 359 | 27 | 247 (69%) | 7 (2.8%) |
+| All, 290 pages | 1252 | 92 | 993 (79%) | 16 (1.6%) |
 
 At other error targets:
 
@@ -49,7 +49,7 @@ At other error targets:
 | 2% | 1100 (88%) | 31 (2.8%) | 1011 (81%) | 19 (1.9%) |
 | 5% | 1194 (95%) | 59 (4.9%) | 1187 (95%) | 57 (4.8%) |
 
-"Wrong" includes an answer for something that isn't on the page. Drawing the test pages again and again gives 61% to 68% of all questions accepted and 0.8% to 2.6% of those wrong (95% ranges).
+"Wrong" includes an answer for something that isn't on the page. Shares are of the answers Patram gave. Redrawing the test pages at random gives 76% to 83% accepted and 0.8% to 2.6% of those wrong (95% ranges).
 
 ![Share of answers accepted against share of them wrong](docs/tradeoff.svg)
 
