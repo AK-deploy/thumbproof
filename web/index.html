@@ -22,15 +22,25 @@
   <section class="paper" id="paper">
     <img id="scan" alt="">
     <div id="marks"></div>
-    <svg id="thumb" viewBox="0 0 200 520" aria-hidden="true">
+    <svg id="thumb" viewBox="0 0 620 1500" aria-hidden="true">
       <defs>
-        <linearGradient id="skin" x1="0" x2="1"><stop offset="0" stop-color="#7d4a30"/><stop offset=".35" stop-color="#a9694a"/><stop offset=".75" stop-color="#9a5c3f"/><stop offset="1" stop-color="#6b3d27"/></linearGradient>
-        <linearGradient id="nail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d3c2"/><stop offset=".12" stop-color="#d9a48d"/><stop offset="1" stop-color="#c68a70"/></linearGradient>
+        <linearGradient id="skin" gradientUnits="userSpaceOnUse" x1="14" x2="190"><stop offset="0" stop-color="#7a4830"/><stop offset=".3" stop-color="#a8694b"/><stop offset=".7" stop-color="#a06344"/><stop offset="1" stop-color="#74432c"/></linearGradient>
+        <linearGradient id="back" gradientUnits="userSpaceOnUse" x1="20" x2="600"><stop offset="0" stop-color="#8d5439"/><stop offset=".35" stop-color="#a7694b"/><stop offset=".8" stop-color="#955b3f"/><stop offset="1" stop-color="#6d3f29"/></linearGradient>
+        <linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="250" x2="610"><stop offset="0" stop-color="#9b5f42"/><stop offset=".5" stop-color="#aa6c4d"/><stop offset="1" stop-color="#6d3f29"/></linearGradient>
+        <linearGradient id="nail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3dccd"/><stop offset=".13" stop-color="#dba991"/><stop offset="1" stop-color="#c98e74"/></linearGradient>
+        <linearGradient id="cloth" gradientUnits="userSpaceOnUse" x1="60" x2="620"><stop offset="0" stop-color="#d8dbe2"/><stop offset=".3" stop-color="#fbfbfa"/><stop offset=".8" stop-color="#eceef1"/><stop offset="1" stop-color="#bfc4cf"/></linearGradient>
       </defs>
-      <path d="M100 6C44 6 18 56 16 120C14 176 26 214 28 262C31 340 20 430 4 520H196C182 430 170 340 172 262C174 214 186 176 184 120C182 56 156 6 100 6Z" fill="url(#skin)"/>
-      <path d="M100 22C62 22 44 58 43 104C42 140 60 156 100 156C140 156 158 140 157 104C156 58 138 22 100 22Z" fill="url(#nail)"/>
-      <path d="M60 144C78 154 122 154 140 144" fill="none" stroke="#e9c3b1" stroke-width="7" stroke-linecap="round" opacity=".7"/>
-      <path d="M48 246C78 236 122 236 152 246M44 262C78 254 122 254 156 262M52 278C80 272 120 272 148 278" fill="none" stroke="#6b3d27" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+      <path d="M300 300C360 262 470 268 540 318C606 366 618 470 602 560C590 640 566 720 556 800L250 780C240 640 246 420 300 300Z" fill="url(#fold)"/>
+      <path d="M306 300C330 380 420 402 566 352M288 424C340 486 460 498 606 452M282 548C350 600 470 606 598 566" fill="none" stroke="#5f3521" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+      <path d="M100 6C46 6 20 54 17 118C15 176 28 216 30 264C33 350 24 430 34 520C46 640 96 720 118 840L130 960H520L548 800C560 700 470 640 380 590C290 540 214 470 190 380C178 332 176 300 178 262C181 214 186 176 183 118C180 54 154 6 100 6Z" fill="url(#back)"/>
+      <path d="M100 6C46 6 20 54 17 118C15 176 28 216 30 264C32 330 28 390 30 450C90 470 150 462 200 410C182 350 176 300 178 262C181 214 186 176 183 118C180 54 154 6 100 6Z" fill="url(#skin)" opacity=".85"/>
+      <path d="M100 22C62 22 44 58 43 104C42 142 62 158 100 158C138 158 158 142 157 104C156 58 138 22 100 22Z" fill="url(#nail)"/>
+      <path d="M62 146C80 156 120 156 138 146" fill="none" stroke="#f0cdbd" stroke-width="7" stroke-linecap="round" opacity=".75"/>
+      <path d="M78 40C64 58 60 84 61 108" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".35"/>
+      <path d="M52 250C80 240 124 240 154 250M46 268C78 259 124 259 160 268M54 286C82 279 122 279 152 286" fill="none" stroke="#5f3521" stroke-width="3.5" stroke-linecap="round" opacity=".5"/>
+      <path d="M96 900C220 868 420 868 560 900L640 1500H40Z" fill="url(#cloth)"/>
+      <path d="M92 930C220 898 424 898 566 930M88 1050C220 1020 430 1020 582 1050" fill="none" stroke="#a9b0bf" stroke-width="4" stroke-dasharray="14 9"/>
+      <circle cx="150" cy="985" r="17" fill="#e9ebef" stroke="#a9b0bf" stroke-width="4"/>
     </svg>
   </section>
   <nav id="pages" aria-label="Pages"></nav>

@@ -13,9 +13,9 @@ function say(field, text, gone) {
 
 // Rest the pad of the thumb on a point given in page pixels.
 function put(x, y) {
-  const w = thumb.clientWidth || paper.clientWidth * .155;
+  const w = paper.clientWidth * (innerWidth > 820 ? .43 : .54), h = w * 1500 / 620;
   const px = x / page.w * paper.clientWidth, py = y / page.h * paper.clientHeight;
-  thumb.style.translate = `${px - w / 2}px ${py - w * .42}px`;
+  thumb.style.translate = `${px - w * .161}px ${py - h * .06}px`;
 }
 
 function at(x, y) {
@@ -41,7 +41,7 @@ function mark(f) {
   el.id = id;
   el.className = "mark " + f.state;
   const x = b ? b[2] : page.w * .53, y = b ? (b[1] + b[3]) / 2 : f.y;
-  el.style.left = Math.min(90, (x / page.w) * 100 + (f.state === "stamped" ? 6 : 2)) + "%";
+  el.style.left = Math.min(90, (x / page.w) * 100 + (f.state === "stamped" ? (page.fields.indexOf(f) % 2 ? 8.5 : 4.5) : 2)) + "%";
   el.style.top = (y / page.h) * 100 + "%";
   el.style.setProperty("--tilt", ((f.name.length * 37) % 50) - 25 + "deg");
   if (f.state !== "stamped") el.textContent = f.state === "check" ? "Check" : "Blank";
@@ -68,7 +68,7 @@ function open(i) {
   }
   const f = page.fields.filter((f) => f.box).at(-1);
   say(f.name, f.answer, false);
-  put(page.w * .82, page.h * .8);
+  put(page.w * .8, page.h * .86);
   return f;
 }
 
@@ -87,7 +87,7 @@ paper.addEventListener("pointerdown", move);
 paper.addEventListener("pointerleave", () => {
   thumb.classList.remove("held");
   cover(null);
-  put(page.w * .82, page.h * .8);
+  put(page.w * .8, page.h * .86);
 });
 
 $("check").onclick = async () => {
@@ -100,7 +100,7 @@ $("check").onclick = async () => {
     else { say(f.name, f.answer, false); mark(f); }
     await wait(calm ? 0 : 150);
   }
-  put(page.w * .82, page.h * .8);
+  put(page.w * .8, page.h * .86);
 };
 
 // Once, before anyone touches it: show what a thumb does.
@@ -114,7 +114,7 @@ async function show(f) {
   cover(f);
   await wait(2000);
   if (touched || mine !== run) return;
-  put(page.w * .82, page.h * .8);
+  put(page.w * .8, page.h * .86);
   cover(null);
 }
 
