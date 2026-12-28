@@ -15,3 +15,4 @@ uvicorn
 python-multipart
 pyarrow
 requests
+pypdfium2

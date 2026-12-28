@@ -4,3 +4,4 @@ einops
 rapidocr-onnxruntime
 rapidfuzz
 pyarrow
+pypdfium2
