@@ -38,10 +38,10 @@ footer{position:absolute;left:16mm;right:16mm;bottom:7mm;font-size:8.2pt;color:#
 <li><b>Wrong name.</b> A receipt that prints no subtotal still gets one.</li>
 </ul>
 </div>
-<figure><img src="marksheet.png" alt=""><figcaption>Patram read 34 for English (95), 95 for Mathematics (94) and 94 for Science (35). It was {{MSCONF}} sure of the last one. All three are held back.</figcaption></figure>
+<figure><img src="marksheet.png" alt=""><figcaption>Patram read 34 for English (95), 95 for Mathematics (94) and 94 for Science (35). Its confidence in the last one was 89%. All three are held back.</figcaption></figure>
 </div>
 <h2>The approach</h2>
-<p>Every value comes from Patram 1.5 (7B, 4-bit). Around each answer we ask it four more things, and a small text finder (RapidOCR) supplies positions. The finder's own text is compared, never given as an answer.</p>
+<p>Every value comes from Patram 1.5 (7B, 4-bit). Four checks then look for reasons to doubt each one. A small text finder (RapidOCR) supplies positions; its own text is compared, never given as an answer.</p>
 <ol>
 <li><b>Cover the number and ask again.</b> If Patram was reading that spot, the answer goes away. If the answer stays or changes, or there is no spot to cover, that counts against it.</li>
 <li><b>Cover everything else.</b> Patram reads only that spot, cut out of the page, with no label to lead it.</li>
@@ -50,11 +50,11 @@ footer{position:absolute;left:16mm;right:16mm;bottom:7mm;font-size:8.2pt;color:#
 </ol>
 <div class="two" style="margin-top:2.5mm">
 <div>
-<table><tr><th>Strike</th><th class="n">Wrong answers<br>among those flagged</th></tr>{{STRIKES}}</table>
+<table><tr><th>Strike</th><th class="n">Wrong answers<br>among those flagged</th></tr><tr><td>Nowhere on the page</td><td class="n">24 of 65</td></tr><tr><td>Still said while covered</td><td class="n">0 of 15</td></tr><tr><td>Changes when covered</td><td class="n">9 of 37</td></tr><tr><td>Stands on another line</td><td class="n">8 of 21</td></tr><tr><td>No such label on the page</td><td class="n">24 of 60</td></tr><tr><td>Close-up reads differently</td><td class="n">3 of 26</td></tr><tr><td>Gaps between the digits</td><td class="n">3 of 5</td></tr><tr><td>One number, two fields</td><td class="n">12 of 26</td></tr><tr><td><b>No strike at all</b></td><td class="n">6 of 865</td></tr></table>
 </div>
 <div>
-<p>Each objection is a <b>strike</b>. The table shows how often a strike landed on a wrong answer, on calibration pages.</p>
-<p>Patram's own confidence, the number of strikes, a sum that comes out and two weaker doubts go into one score with five fitted numbers. We kept it that small on purpose: calibration had only {{CWRONG}} wrong answers to learn from.</p>
+<p>Each objection is a <b>strike</b>. The table shows how often a strike landed on a wrong answer, on calibration pages. One result surprised us: no wrong answer was still said while covered. Most of those 15 were printed twice, or followed from the other amounts. The wrong ones had no spot to cover, or changed once it was covered.</p>
+<p>Patram's own confidence, the number of strikes, a sum that comes out and two weaker doubts go into one score with five fitted numbers. We kept it that small on purpose: calibration had only 71 wrong answers to learn from.</p>
 <p><b>The cut-off</b> is the loosest one whose error rate stays under 1% with 95% confidence (Clopper-Pearson), on answers scored by models that never saw that page. The policy file was committed before any test page was scored.</p>
 <p>Above the cut-off: <b>accept</b>. Below: <b>a person checks</b>, and sees the reason. If Patram says "not found": <b>abstain</b>.</p>
 </div></div>
@@ -75,7 +75,11 @@ footer{position:absolute;left:16mm;right:16mm;bottom:7mm;font-size:8.2pt;color:#
 </div>
 <div>
 <h2>Next steps</h2>
-{{NEXT}}
+<ul>
+<li><b>Hindi and other scripts.</b> Our pages are printed in English, so this is untested.</li>
+<li><b>Amounts in words.</b> Many Indian bills print the total twice. The words are a second check that needs no extra model.</li>
+<li><b>Learn from the clerk.</b> Every value a person corrects is a new wrong answer to calibrate on. We had 71.</li>
+</ul>
 <h2>Check it yourself</h2>
 <p><code>sh evaluate.sh</code> prints every number here from Patram's recorded answers in seconds. <code>sh evaluate.sh --fresh</code> asks Patram again. The notebook does both on a free GPU and opens a page where you can add your own document.</p>
 <p><a href="https://thumbproof.vercel.app">thumbproof.vercel.app</a><br><a href="https://github.com/AK-deploy/thumbproof">github.com/AK-deploy/thumbproof</a></p>

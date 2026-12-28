@@ -200,7 +200,10 @@ def main():
     if a.fit:
         return fit(sets)
     policy, rows = json.loads((ROOT / "eval" / "policy.json").read_text()), load("test", sets)
-    print("Policy frozen on", policy["fitted_on"])
+    if not rows:
+        sys.exit(f"No recorded test answers in {ANSWERS}")
+    done = policy["fitted_on"]
+    print(f"Policy frozen on {done['pages']} calibration pages: {done['answers']} answers, {done['wrong']} of them wrong")
     for t in TARGETS:
         print(f"\n=== Error target {t:.0%} ===")
         for s in sets + ["all"]:

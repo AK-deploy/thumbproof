@@ -5,7 +5,7 @@
 #   sh evaluate.sh --fresh      ask Patram again on every test page of all three sets, then score those
 set -e
 cd "$(dirname "$0")"
-PY=python; [ -x .venv/bin/python ] && PY=.venv/bin/python
+PY=python3; [ -x .venv/bin/python ] && PY=.venv/bin/python
 if [ "$1" = "--fresh" ]; then
   $PY scripts/get_model.py
   if [ -n "$2" ]; then

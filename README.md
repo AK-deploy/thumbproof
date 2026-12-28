@@ -34,23 +34,36 @@ Every value comes from Patram. A small text finder (RapidOCR) supplies positions
 
 Anything that speaks against a value is a strike:
 
-{{STRIKES}}
+| Strike | Wrong answers among those flagged, on calibration pages |
+|---|--:|
+| Nowhere on the page | 24 of 65 |
+| Still said while covered | 0 of 15 |
+| Changes when covered | 9 of 37 |
+| Stands on another line | 8 of 21 |
+| No such label on the page | 24 of 60 |
+| Close-up reads differently | 3 of 26 |
+| Gaps between the digits | 3 of 5 |
+| One number, two fields | 12 of 26 |
+| **No strike at all** | 6 of 865 |
+
+No wrong answer was still said while covered: most of those 15 were printed twice, or followed from the other amounts. The wrong ones had no spot to cover, or changed once it was covered.
 
 Confidence, strikes, sums and doubts go into one small score with five fitted numbers. The cut-off is the loosest one whose error rate stays under 1% with 95% confidence on calibration pages. It was frozen before any test page was scored ([`eval/policy.json`](eval/policy.json)).
 
 ## Run it
 
-**Print the results** from the recorded answers, in seconds and without a model:
+**Print the results** from the recorded answers. Any computer, a few seconds, no model:
 
 ```bash
 git clone https://github.com/AK-deploy/thumbproof && cd thumbproof
-uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements.txt
+pip install numpy pillow rapidfuzz
 sh evaluate.sh
 ```
 
 **Ask Patram again** (Apple-silicon Mac with 16 GB; the 4.6 GB model is fetched once and its checksums are verified):
 
 ```bash
+uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements.txt
 sh evaluate.sh --fresh 20    # 20 worn test pages
 sh evaluate.sh --fresh       # every test page
 ```
