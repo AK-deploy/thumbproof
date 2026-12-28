@@ -16,7 +16,8 @@ STYLE = {"Thumbproof": ("#5a35a0", 3.5, ""), "Token confidence": ("#d9730d", 2.2
 SAYS = {"Thumbproof": "Thumbproof", "Token confidence": "Patram's own confidence", "Two prompts agree": "Confidence, asked twice"}
 
 
-def draw(split="test", sets=("stress", "cord", "sroie"), top=None):
+def draw(split="test", sets=("stress", "cord", "sroie"), top=None, W=W, H=H, lines=tuple(STYLE), legend=L + 128):
+    """`W`, `H`, `lines` and `legend` make a smaller drawing for the printed write-up."""
     rows = [r for r in report.load(split, sets) if r["said"]]
     ok = [r["ok"] for r in rows]
     if split == "test":
@@ -27,7 +28,7 @@ def draw(split="test", sets=("stress", "cord", "sroie"), top=None):
         ours = report.held_out(rows)
         cut = {str(t): decide.threshold(ours, ok, t) for t in report.TARGETS}
     scores = {**report.simple(rows), "Thumbproof": ours}
-    curves = {m: [(a, e) for a, e in decide.curve(scores[m], ok) if a >= .3] for m in STYLE}
+    curves = {m: [(a, e) for a, e in decide.curve(scores[m], ok) if a >= .3] for m in lines}
     all_wrong = 1 - sum(ok) / len(ok)
     top = top or max(all_wrong * 1.12, .02)
     step = next(s for s in (.005, .01, .02, .05, .1) if top / s <= 6)
@@ -46,11 +47,12 @@ def draw(split="test", sets=("stress", "cord", "sroie"), top=None):
         out.append(text(X(a), H - B + 20, f"{a:.0%}", 'text-anchor="middle" fill="#5a6270"'))
     out += [text((L + W - R) / 2, H - 8, "answers accepted without a person", 'text-anchor="middle"'),
             text(L - 48, T - 14, "wrong among them")]
-    x = L + 128
-    for m, (c, w, dash) in STYLE.items():
+    x = legend
+    for m in lines:
+        c, w, dash = STYLE[m]
         out += [f'<path d="M{x} {T - 47}h26" stroke="{c}" stroke-width="{w}" stroke-dasharray="{dash}"/>', text(x + 33, T - 42, SAYS[m])]
         x += 60 + 7.4 * len(SAYS[m])
-    for m in reversed(STYLE):
+    for m in reversed(lines):
         c, w, dash = STYLE[m]
         d = "M" + "L".join(f"{X(a):.1f} {Y(e):.1f}" for a, e in curves[m])
         out.append(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{w}" stroke-dasharray="{dash}" stroke-linejoin="round"/>')
