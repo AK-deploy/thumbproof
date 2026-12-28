@@ -9,10 +9,6 @@ numpy
 opencv-python-headless
 rapidocr-onnxruntime
 rapidfuzz
-scikit-learn
-fastapi
-uvicorn
-python-multipart
 pyarrow
 requests
 pypdfium2

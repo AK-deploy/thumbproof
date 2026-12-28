@@ -34,7 +34,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 @keyframes drop{from{translate:0 -110%;opacity:0}}
 #thumb{position:absolute;width:43%;left:0;top:0;transform-origin:16.1% 6%;rotate:-38deg;filter:drop-shadow(5px 9px 7px #0006);pointer-events:none;transition:translate .5s cubic-bezier(.3,.9,.3,1)}
 #thumb.held{transition:none}
-nav{position:relative;z-index:2;display:grid;gap:14px;align-content:center}
+nav,#pages{display:grid;gap:14px;align-content:center}
+nav{position:relative;z-index:2}
+#add{font-size:54px;font-weight:300;line-height:1;color:var(--ink);background:none;border:3px dashed var(--ink);box-shadow:none}
+#add[hidden]{display:none}
+.busy #value{animation:wait 1s ease-in-out infinite alternate}
+@keyframes wait{to{opacity:.35}}
 nav button{width:92px;aspect-ratio:1240/1500;background:var(--white) center/cover;box-shadow:0 5px 10px -3px #1f332980;transition:transform .15s}
 nav button:nth-child(odd){transform:rotate(-2deg)}nav button:nth-child(even){transform:rotate(1.6deg)}
 nav button:hover{transform:translateX(-6px)}
@@ -48,6 +53,6 @@ nav button[aria-current=true]{box-shadow:0 0 0 5px var(--ink)}
   .paper{order:3;height:auto;width:100%}
   #thumb{width:54%}
   #check{order:4;justify-self:stretch;text-align:center}
-  nav{order:5;grid-auto-flow:column;justify-content:space-between}nav button{width:15vw}
+  nav{order:5;display:flex;gap:4vw}#pages{grid-auto-flow:column;gap:4vw}nav button{width:15vw}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

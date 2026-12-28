@@ -5,6 +5,7 @@
 Appends one JSON line per page to results/<set>.jsonl. Scoring is separate (eval/report.py) and needs no model.
 """
 import argparse
+import random
 import re
 import subprocess
 import json
@@ -39,13 +40,18 @@ def main():
     ap.add_argument("--crops", type=int, default=8)
     ap.add_argument("--min-free", type=int, default=0, help="stop cleanly when free memory falls below this percent")
     ap.add_argument("--reverse", action="store_true", help="start from the last page, to share a set between two machines")
+    ap.add_argument("--pages", type=int, help="only this many pages, the same random pick every time")
     ap.add_argument("--out")
     a = ap.parse_args()
     folder = Path(a.folder)
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True) if a.out else None
     out = Path(a.out or ROOT / "results" / f"{folder.name}.jsonl")
     done = {json.loads(l)["id"] for l in out.open()} if out.exists() else set()
     todo = [m for m in json.loads((folder / "labels.json").read_text())
-            if m["split"] == a.split and m["id"] not in done]
+            if m["split"] == a.split]
+    if a.pages and a.pages < len(todo):
+        todo = [todo[i] for i in sorted(random.Random(1).sample(range(len(todo)), a.pages))]
+    todo = [m for m in todo if m["id"] not in done]
     if a.only:
         todo = [m for part in a.only.split(",") for m in todo if part in m["id"]]
     if a.reverse:

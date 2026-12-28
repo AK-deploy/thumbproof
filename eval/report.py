@@ -25,10 +25,13 @@ NAMES = ["confidence", "strikes", "sums come out", "doubts"]
 TARGETS = (.01, .02, .05)
 
 
+ANSWERS = ROOT / "results"
+
+
 def load(split, sets):
     rows = []
     for s in sets:
-        f, b = ROOT / "results" / f"{s}.jsonl", ROOT / "results" / "lines" / f"{s}.jsonl"
+        f, b = ANSWERS / f"{s}.jsonl", ROOT / "results" / "lines" / f"{s}.jsonl"
         seen = {}
         for line in b.open() if b.exists() else []:
             d = json.loads(line)
@@ -188,8 +191,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fit", action="store_true")
     ap.add_argument("--sets", default="stress,cord,sroie")
+    ap.add_argument("--answers", help="folder with freshly recorded answers, instead of results/")
     a = ap.parse_args()
     sets = a.sets.split(",")
+    if a.answers:
+        global ANSWERS
+        ANSWERS = Path(a.answers)
     if a.fit:
         return fit(sets)
     policy, rows = json.loads((ROOT / "eval" / "policy.json").read_text()), load("test", sets)

@@ -72,7 +72,8 @@ function open(i) {
     s.onblur = () => cover(null);
     marks.append(s);
   }
-  const f = page.fields.filter((f) => f.box).at(-1);
+  const f = page.fields.filter((f) => f.box).at(-1) || page.fields[0];
+  if (!f) { say("Fields", "none", false); return null; }
   say(f.name, f.answer, false);
   put(page.w * .8, page.h * .86);
   return f;
@@ -112,6 +113,7 @@ $("check").onclick = async () => {
 
 // Once, before anyone touches it: show what a thumb does.
 async function show(f) {
+  if (!f || !f.box) return;
   const mine = run;
   await wait(1300);
   if (touched || mine !== run) return;
@@ -125,19 +127,39 @@ async function show(f) {
   cover(null);
 }
 
-fetch("pages.json").then((r) => r.json()).then((d) => {
-  pages = d;
-  for (const p of pages) p.fields.forEach((f, i) => {
+function shelve(p) {
+  p.fields.forEach((f, i) => {
     if (f.box || f.at || p.id.startsWith("cord")) return;
     const near = (k) => p.fields[k] && (p.fields[k].box || p.fields[k].at), a = near(i - 1), b = near(i + 1);
     f.y = a && b ? (mid(a)[1] + mid(b)[1]) / 2 : a ? mid(a)[1] + 70 : b ? mid(b)[1] - 70 : p.h / 2;
   });
-  pages.forEach((p, i) => {
-    const b = document.createElement("button");
-    b.style.backgroundImage = `url(${p.image})`;
-    b.setAttribute("aria-label", p.alt + ", " + p.condition);
-    b.onclick = () => open(i);
-    $("pages").append(b);
-  });
-  show(open(0));
-});
+  const i = pages.push(p) - 1, b = document.createElement("button");
+  b.style.backgroundImage = `url(${p.image})`;
+  b.setAttribute("aria-label", p.alt + ", " + p.condition);
+  b.onclick = () => { stop(); open(i); };
+  $("pages").append(b);
+  return i;
+}
+
+fetch("pages.json").then((r) => r.json()).then((d) => { d.forEach(shelve); show(open(0)); });
+
+// With Patram running behind this page, anyone can add a page of their own.
+fetch("live.json").then((r) => r.json()).then((on) => { $("add").hidden = !on; });
+$("add").onclick = () => $("file").click();
+$("file").onchange = async () => {
+  const file = $("file").files[0];
+  if (!file) return;
+  stop();
+  marks.replaceChildren();
+  $("scan").src = file.type === "application/pdf" ? "" : URL.createObjectURL(file);
+  document.body.classList.add("busy");
+  say("Patram is", "reading", false);
+  try {
+    const r = await fetch("check", { method: "POST", body: file }), p = await r.json();
+    if (!r.ok) throw new Error(p.error);
+    open(shelve(p));
+    $("check").click();
+  } catch (e) { say(e.message || "Try again", "stopped", false); }
+  document.body.classList.remove("busy");
+  $("file").value = "";
+};

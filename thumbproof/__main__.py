@@ -1,4 +1,5 @@
-"""python -m thumbproof page.jpg [--fields "Consumer No., Amount payable"] [--target 0.02] [--out folder] [--json]"""
+"""python -m thumbproof serve
+python -m thumbproof page.jpg [--fields "Consumer No., Amount payable"] [--target 0.02] [--out folder] [--json]"""
 import argparse
 import json
 import sys
@@ -16,12 +17,15 @@ def pages(path):
 
 def main():
     ap = argparse.ArgumentParser(prog="thumbproof", description="Read a document with Patram 1.5 and say which values to trust.")
-    ap.add_argument("files", nargs="+")
+    ap.add_argument("files", nargs="+", help="pages, or the word serve for the web page")
     ap.add_argument("--fields", help="comma-separated; left out, Patram lists the fields itself")
     ap.add_argument("--target", type=float, default=.01, choices=[.01, .02, .05], help="error rate allowed among accepted values")
     ap.add_argument("--out", help="folder for copies of the pages with the result stamped on")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
+    if a.files == ["serve"]:
+        from .serve import main as web
+        return web()
     from .check import check
     from .draw import stamp
     from .engine_mlx import PatramMLX

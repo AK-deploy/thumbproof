@@ -11,3 +11,4 @@ __pycache__/
 results/*.log
 results/*.last
 results/pilot.jsonl
+results/fresh*/
