@@ -4,7 +4,7 @@ Listens on this machine only. Pages you add are kept in memory and gone when it 
 """
 import io
 import json
-import threading
+from concurrent.futures import ThreadPoolExecutor
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 from PIL import Image, ImageOps
@@ -32,7 +32,7 @@ def as_page(name, im, rows, lines):
 
 
 def handler(run):
-    own, one = {}, threading.Lock()
+    own = {}
 
     class Handler(SimpleHTTPRequestHandler):
         def __init__(self, *a, **k):
@@ -64,24 +64,33 @@ def handler(run):
                 im = load(self.rfile.read(size))
             except Exception:
                 return self.reply(400, b'{"error": "Not a picture or PDF"}')
-            with one:
+            try:
                 rows, lines = run(im)
-                name = f"own-{len(own) + 1}"
-                jpg = io.BytesIO()
-                im.save(jpg, "JPEG", quality=88)
-                own[f"own/{name}.jpg"] = jpg.getvalue()
+            except Exception as e:
+                print("Patram stopped:", e, flush=True)
+                return self.reply(500, b'{"error": "Try again"}')
+            name = f"own-{len(own) + 1}"
+            jpg = io.BytesIO()
+            im.save(jpg, "JPEG", quality=88)
+            own[f"own/{name}.jpg"] = jpg.getvalue()
             self.reply(200, json.dumps(as_page(name, im, rows, lines), ensure_ascii=False).encode())
     return Handler
 
 
-def serve(port=8765, run=None):
-    if run is None:
-        from .check import check
-        from .engine_mlx import PatramMLX
-        from .thumb import Boxes
-        reader, boxes = PatramMLX(max_crops=8), Boxes()
-        run = lambda im: check(reader, boxes, im)
-    server = ThreadingHTTPServer(("127.0.0.1", port), handler(run))
+def patram():
+    from .check import check
+    from .engine_mlx import PatramMLX
+    from .thumb import Boxes
+    reader, boxes = PatramMLX(max_crops=8), Boxes()
+    return lambda im: check(reader, boxes, im)
+
+
+def serve(port=8765, start=patram):
+    """`start` loads the reader and returns what checks a page. Both happen on one thread, because MLX
+    only works on the thread that loaded the model; pages sent together wait for each other there."""
+    worker = ThreadPoolExecutor(1)
+    run = worker.submit(start).result()
+    server = ThreadingHTTPServer(("127.0.0.1", port), handler(lambda im: worker.submit(run, im).result()))
     print(f"Thumbproof is at http://127.0.0.1:{server.server_port}", flush=True)
     return server
 
