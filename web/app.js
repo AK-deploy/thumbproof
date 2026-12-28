@@ -16,7 +16,7 @@ function say(field, text, gone, more = "") {
 
 // Rest the pad of the thumb on a point given in page pixels.
 function put(x, y) {
-  const w = paper.clientWidth * (innerWidth > 820 ? .43 : .54), h = w * 1500 / 620;
+  const w = innerWidth > 820 ? paper.clientWidth * .43 : Math.min(paper.clientWidth * .54, 300), h = w * 1500 / 620;
   const px = x / page.w * paper.clientWidth, py = y / page.h * paper.clientHeight;
   thumb.style.translate = `${px - w * .161}px ${py - h * .06}px`;
 }

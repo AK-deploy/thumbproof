@@ -51,8 +51,8 @@ nav button[aria-current=true]{box-shadow:0 0 0 5px var(--ink)}
   h1{order:0}.line{order:1;font-size:27px}
   .answer{order:2;min-height:0;height:134px}#value{font-size:54px}#value.long{font-size:34px}
   .paper{order:3;height:auto;width:100%}
-  #thumb{width:54%}
-  #check{order:4;justify-self:stretch;text-align:center}
+  #thumb{width:min(54%,300px)}
+  #check{order:4;justify-self:stretch;text-align:center;position:relative;z-index:2}
   nav{order:5;display:flex;gap:4vw}#pages{grid-auto-flow:column;gap:4vw}nav button{width:15vw}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
