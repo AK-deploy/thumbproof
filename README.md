@@ -2,7 +2,7 @@
 
 **Cover a number with your thumb. If the AI still says it, it wasn't reading.**
 
-[Try it](https://thumbproof.vercel.app) | [Film]({{FILM}}) | [Two-page write-up](docs/thumbproof-writeup.pdf) | [Run it on a free GPU](https://colab.research.google.com/github/AK-deploy/thumbproof/blob/main/notebooks/thumbproof_colab.ipynb)
+[Try it](https://thumbproof.vercel.app) | [Film](https://vimeo.com/1258287163) | [Two-page write-up](docs/thumbproof-writeup.pdf) | [Run it on a free GPU](https://colab.research.google.com/github/AK-deploy/thumbproof/blob/main/notebooks/thumbproof_colab.ipynb)
 
 Patram Innovision Hackathon by BharatGen, Track 3: Zero silent errors.
 
