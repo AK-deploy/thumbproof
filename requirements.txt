@@ -1,0 +1,17 @@
+mlx==0.32.5
+torch==2.10.0
+torchvision==0.25.0
+transformers==4.57.6
+einops==0.8.2
+accelerate==1.16.0
+pillow
+numpy
+opencv-python-headless
+rapidocr-onnxruntime
+rapidfuzz
+scikit-learn
+fastapi
+uvicorn
+python-multipart
+pyarrow
+requests

@@ -1,0 +1,136 @@
+const $ = (id) => document.getElementById(id);
+const paper = $("paper"), thumb = $("thumb"), marks = $("marks"), value = $("value");
+let pages = [], page, under = null, touched = false, run = 0;
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function say(field, text, gone) {
+  $("field").textContent = field;
+  value.textContent = text;
+  value.className = (gone ? "gone " : "") + (text.length > 11 ? "long" : "");
+}
+
+// Rest the pad of the thumb on a point given in page pixels.
+function put(x, y) {
+  const w = thumb.clientWidth || paper.clientWidth * .155;
+  const px = x / page.w * paper.clientWidth, py = y / page.h * paper.clientHeight;
+  thumb.style.translate = `${px - w / 2}px ${py - w * .42}px`;
+}
+
+function at(x, y) {
+  const padX = page.w * .03, padY = page.h * .014;
+  return page.fields.find(({ box: b }) => b && x > b[0] - padX && x < b[2] + padX && y > b[1] - padY && y < b[3] + padY);
+}
+
+const mid = (b) => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
+
+function cover(f) {
+  if (f === under) return;
+  const left = under;
+  under = f;
+  if (f) return say(f.name, f.covered || f.answer, f.thumb === "lifted");
+  say(left.name, left.answer, false);
+  mark(left);
+}
+
+function mark(f) {
+  const id = "m-" + f.name.replace(/\W/g, "-");
+  if ($(id)) return;
+  const b = f.box || f.at, el = document.createElement("div");
+  el.id = id;
+  el.className = "mark " + f.state;
+  const x = b ? b[2] : page.w * .53, y = b ? (b[1] + b[3]) / 2 : f.y;
+  el.style.left = Math.min(90, (x / page.w) * 100 + (f.state === "stamped" ? 6 : 2)) + "%";
+  el.style.top = (y / page.h) * 100 + "%";
+  el.style.setProperty("--tilt", ((f.name.length * 37) % 50) - 25 + "deg");
+  if (f.state !== "stamped") el.textContent = f.state === "check" ? "Check" : "Blank";
+  marks.append(el);
+}
+
+function open(i) {
+  run++;
+  page = pages[i];
+  under = null;
+  marks.replaceChildren();
+  $("scan").src = page.image;
+  $("scan").alt = page.alt;
+  [...$("pages").children].forEach((b, j) => b.setAttribute("aria-current", j === i));
+  for (const f of page.fields) {
+    if (!f.box) continue;
+    const s = document.createElement("button"), b = f.box;
+    s.className = "spot";
+    s.setAttribute("aria-label", "Cover " + f.name);
+    s.style.cssText = `left:${b[0] / page.w * 100}%;top:${b[1] / page.h * 100}%;width:${(b[2] - b[0]) / page.w * 100}%;height:${(b[3] - b[1]) / page.h * 100}%`;
+    s.onfocus = () => { if (s.matches(":focus-visible")) { stop(); put(...mid(b)); cover(f); } };
+    s.onblur = () => cover(null);
+    marks.append(s);
+  }
+  const f = page.fields.filter((f) => f.box).at(-1);
+  say(f.name, f.answer, false);
+  put(page.w * .82, page.h * .8);
+  return f;
+}
+
+function stop() { touched = true; run++; }
+
+function move(e) {
+  stop();
+  thumb.classList.add("held");
+  const r = $("scan").getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width * page.w, y = (e.clientY - r.top) / r.height * page.h;
+  put(x, y);
+  cover(at(x, y) || null);
+}
+paper.addEventListener("pointermove", move);
+paper.addEventListener("pointerdown", move);
+paper.addEventListener("pointerleave", () => {
+  thumb.classList.remove("held");
+  cover(null);
+  put(page.w * .82, page.h * .8);
+});
+
+$("check").onclick = async () => {
+  stop();
+  const mine = run;
+  thumb.classList.remove("held");
+  for (const f of page.fields) {
+    if (mine !== run) return;
+    if (f.box) { put(...mid(f.box)); cover(f); await wait(calm ? 0 : 420); if (mine !== run) return; cover(null); }
+    else { say(f.name, f.answer, false); mark(f); }
+    await wait(calm ? 0 : 150);
+  }
+  put(page.w * .82, page.h * .8);
+};
+
+// Once, before anyone touches it: show what a thumb does.
+async function show(f) {
+  const mine = run;
+  await wait(1300);
+  if (touched || mine !== run) return;
+  put(...mid(f.box));
+  await wait(520);
+  if (touched || mine !== run) return;
+  cover(f);
+  await wait(2000);
+  if (touched || mine !== run) return;
+  put(page.w * .82, page.h * .8);
+  cover(null);
+}
+
+fetch("pages.json").then((r) => r.json()).then((d) => {
+  pages = d;
+  for (const p of pages) p.fields.forEach((f, i) => {
+    if (f.box || f.at) return;
+    const near = (k) => p.fields[k] && (p.fields[k].box || p.fields[k].at), a = near(i - 1), b = near(i + 1);
+    f.y = a && b ? (mid(a)[1] + mid(b)[1]) / 2 : a ? mid(a)[1] + 70 : b ? mid(b)[1] - 70 : p.h / 2;
+  });
+  pages.forEach((p, i) => {
+    const b = document.createElement("button");
+    b.style.backgroundImage = `url(${p.image})`;
+    b.setAttribute("aria-label", p.alt + ", " + p.condition);
+    b.onclick = () => open(i);
+    $("pages").append(b);
+  });
+  show(open(0));
+});

@@ -1,0 +1,29 @@
+{
+ "repo": "marutichintan/Patram1.5-7B-mlx-4bit",
+ "revision": "9e18547c423aee9832f3c183c054848e1b052dc0",
+ "files": {
+  "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+  "NOTICE": "04ad603897861ab59a9aebe7a3f8e96d3e9045d9fa34b9a66c38b7431a913eb6",
+  "added_tokens.json": "a095ac062971e2eb99b00e8044e0576e74d68b52ac75a249be7bf220bf604aa5",
+  "chat_template.jinja": "3a3e4d5248a65ea4e94ea302cfb262f1288654ffc3eb069f26ca4f7512bf2104",
+  "config.json": "596ca73753e551d3390f2ef5c35b7639204835ddaa4b403ed060d38f91416cbc",
+  "configuration_patram15.py": "c1dd6bd386711cd6ffc7f1fe21400a072ce25dbd7759de5b7ae4dbf37191ed6d",
+  "generation_config.json": "0b80156d50a8afada60c988157f3fbf12abf7c0d21907352e85d3cba899c870d",
+  "image_processing_patram15.py": "0593eae724a3249930e8d4b4fdbd8ef4cf76b6177253effecbf8e332f1ca1504",
+  "merges.txt": "b6fe424e334903f7fb84d3a106d9730455f4744b9fe3c21ee136d97a00e72502",
+  "model-00001-of-00003.safetensors": "a9ba235f49cd8a09f671c5629e1bb68cfbc75a8763ef7da4870039945c898265",
+  "model-00002-of-00003.safetensors": "80ae7a37f07772c67b8e4d32d69e586fca37661446fb18ca3f2958a4ad367fd3",
+  "model-00003-of-00003.safetensors": "d3dcd4fbefcfdc9910cc716dadeba83b8eb68bbd7279de6ce4be1693fdf0fb5e",
+  "model.safetensors.index.json": "cbcc2846b1a2f883c2cfa3f1b11fb8758229f7015681eb9e5347eca069ac8a6e",
+  "preprocessor_config.json": "108542a4afaef43df1f5b8c1cf0edd40b4c1c61edaf335407703b9c35ac9cd61",
+  "processing_patram15.py": "7792b35d2221507eae224695cd16426b888aac3a8ee8243eb4c76865b0550265",
+  "processor_config.json": "911f5731440db18d33062e29a356034c1767eb9696961bcd494f3d155ed1406f",
+  "special_tokens_map.json": "70a0439bd4b4258c49ef9fa394a52166f6494ef99a331c5b013ca0e7600d9a11",
+  "tokenizer.json": "66a2ca893023286be67ffec59c9c565e16a8479253822efbd1838cf29795885a",
+  "tokenizer_config.json": "eb752aad122acda7fa2c87c10eebdc64dbcab66b3862506e93e29514902435a2",
+  "video_preprocessor_config.json": "b9aedb6b450a1822bbd47637ce029e3e4306c3f5256cb65cc38a209fe23fdfea",
+  "video_processing_patram15.py": "86260ac3f3f03aa0ceed601f06ec64b9fc572804b83c76b7f2d5eef3c1958609",
+  "vision_ops_patram15.py": "ca428a5da4781b1cbf53b54857d738c612d35acd47bc43dbb0d96da4b63d5d08",
+  "vocab.json": "a9fc20cb100397eb2f8ee81ece70fa392cff1fc13c4944bfa405a779cfa2bed8"
+ }
+}

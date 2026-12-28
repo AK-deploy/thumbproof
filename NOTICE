@@ -1,0 +1,9 @@
+Thumbproof
+Licensed under the Apache License 2.0.
+
+thumbproof/engine_mlx.py follows the network definition in patram_mlx.py from
+marutichintan/Patram1.5-7B-mlx-4bit (Apache-2.0), an MLX port of
+bharatgenai/Patram1.5-7B by BharatGen Technology Foundation (Apache-2.0).
+
+Benchmarks are downloaded by eval/prepare.py and are not redistributed here:
+CORD v2 (NAVER CLOVA, CC BY 4.0) and SROIE 2019 (jsdnrs/ICDAR2019-SROIE copy, CC BY 4.0).

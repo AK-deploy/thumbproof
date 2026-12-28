@@ -1,0 +1,13 @@
+.venv/
+models/
+data/raw/
+data/cord/
+data/sroie/
+__pycache__/
+.pytest_cache/
+.patram-runtime/
+.DS_Store
+.env*
+results/*.log
+results/*.last
+results/pilot.jsonl

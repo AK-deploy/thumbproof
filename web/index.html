@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thumbproof</title>
+<meta name="description" content="Cover a number. If the AI still says it, it was guessing.">
+<link rel="icon" href="print.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section class="say">
+    <h1><img src="print.png" alt="">Thumbproof</h1>
+    <p class="line">Cover a number. If the AI still says it, it was guessing.</p>
+    <div class="answer" aria-live="polite">
+      <span id="field"></span>
+      <strong id="value"></strong>
+    </div>
+    <button id="check">Check this page</button>
+  </section>
+  <section class="paper" id="paper">
+    <img id="scan" alt="">
+    <div id="marks"></div>
+    <svg id="thumb" viewBox="0 0 200 520" aria-hidden="true">
+      <defs>
+        <linearGradient id="skin" x1="0" x2="1"><stop offset="0" stop-color="#7d4a30"/><stop offset=".35" stop-color="#a9694a"/><stop offset=".75" stop-color="#9a5c3f"/><stop offset="1" stop-color="#6b3d27"/></linearGradient>
+        <linearGradient id="nail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d3c2"/><stop offset=".12" stop-color="#d9a48d"/><stop offset="1" stop-color="#c68a70"/></linearGradient>
+      </defs>
+      <path d="M100 6C44 6 18 56 16 120C14 176 26 214 28 262C31 340 20 430 4 520H196C182 430 170 340 172 262C174 214 186 176 184 120C182 56 156 6 100 6Z" fill="url(#skin)"/>
+      <path d="M100 22C62 22 44 58 43 104C42 140 60 156 100 156C140 156 158 140 157 104C156 58 138 22 100 22Z" fill="url(#nail)"/>
+      <path d="M60 144C78 154 122 154 140 144" fill="none" stroke="#e9c3b1" stroke-width="7" stroke-linecap="round" opacity=".7"/>
+      <path d="M48 246C78 236 122 236 152 246M44 262C78 254 122 254 156 262M52 278C80 272 120 272 148 278" fill="none" stroke="#6b3d27" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+    </svg>
+  </section>
+  <nav id="pages" aria-label="Pages"></nav>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

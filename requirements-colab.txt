@@ -1,0 +1,6 @@
+mlx[cuda12]
+transformers==4.57.6
+einops
+rapidocr-onnxruntime
+rapidfuzz
+pyarrow
