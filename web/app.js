@@ -75,7 +75,7 @@ function open(i) {
   const f = page.fields.filter((f) => f.box).at(-1) || page.fields[0];
   if (!f) { say("Fields", "none", false); return null; }
   say(f.name, f.answer, false);
-  put(page.w * .8, page.h * .86);
+  put(page.w * .56, page.h * .95);
   return f;
 }
 
@@ -94,7 +94,7 @@ paper.addEventListener("pointerdown", move);
 paper.addEventListener("pointerleave", () => {
   thumb.classList.remove("held");
   cover(null);
-  put(page.w * .8, page.h * .86);
+  put(page.w * .56, page.h * .95);
 });
 
 $("check").onclick = async () => {
@@ -107,7 +107,7 @@ $("check").onclick = async () => {
     else { say(f.name, f.answer, false, note(f)); mark(f); }
     await wait(calm ? 0 : f.state === "check" ? 900 : 150);
   }
-  put(page.w * .8, page.h * .86);
+  put(page.w * .56, page.h * .95);
   say("signed", `${page.fields.filter((f) => f.state === "stamped").length} of ${page.fields.length}`, false);
 };
 
@@ -123,7 +123,7 @@ async function show(f) {
   cover(f);
   await wait(2000);
   if (touched || mine !== run) return;
-  put(page.w * .8, page.h * .86);
+  put(page.w * .56, page.h * .95);
   cover(null);
 }
 

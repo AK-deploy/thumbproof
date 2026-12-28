@@ -9,7 +9,7 @@ main{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 92px;
 h1{font-size:clamp(20px,1.7vw,26px);font-weight:700;font-stretch:88%;display:flex;gap:10px;align-items:center}
 h1 img{height:1.7em;transform:rotate(-14deg)}
 .line{font-size:clamp(26px,2.9vw,46px);line-height:1.08;font-weight:600;font-stretch:82%;max-width:15em;text-wrap:balance}
-.answer{width:100%;min-height:9.2em;display:grid;align-content:start;gap:2px}
+.answer{width:100%;min-height:clamp(150px,13.4vw,230px);display:grid;align-content:start;gap:2px}
 #field{font-size:clamp(17px,1.4vw,21px);font-weight:500}
 #field::first-letter{text-transform:uppercase}
 #value{font-size:clamp(50px,7.4vw,124px);line-height:.95;font-weight:750;font-stretch:75%;letter-spacing:-.01em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
