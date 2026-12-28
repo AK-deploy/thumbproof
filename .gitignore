@@ -12,3 +12,4 @@ results/*.log
 results/*.last
 results/pilot.jsonl
 results/fresh*/
+notes/

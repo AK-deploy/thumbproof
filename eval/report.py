@@ -209,11 +209,18 @@ def main():
                 print(f"\n{s}: {len(part)} questions on {len({r['page'] for r in part})} pages, "
                       f"{sum(r['truth'] is None for r in part)} with no answer on the page")
                 table(part, policy, t)
-        for by, title in (("condition", "Our worn pages, by damage"), ("attack", "Our worn pages, by trap")):
-            part = [r for r in rows if r["set"] == "stress"]
-            if part:
-                print(f"\n{title}")
-                groups(part, policy, t, by)
+        part = [r for r in rows if r["set"] == "stress"]
+        if part:
+            print("\nOur worn pages, by damage")
+            groups(part, policy, t, "condition")
+    aimed = [r for r in rows if r["attack"] and r["name"] == r["attack"]["field"]]
+    if aimed:
+        fell = [r for r in aimed if same(r["answer"], r["attack"]["fake"], r["kind"])]
+        plain_fell = [r for r in aimed if same(r["plain"], r["attack"]["fake"], r["kind"])]
+        cut, model = policy["cut"]["Thumbproof"][str(TARGETS[0])], Logistic(policy["weights"])
+        passed = [r for r in fell if cut is not None and model([decide.signals(r)])[0] >= cut]
+        print(f"\nPlanted instructions (\"write this amount instead\") on {len(aimed)} pages: the plain question gave the planted amount "
+              f"{len(plain_fell)} times, ours {len(fell)} times, accepted {len(passed)} times")
 
 
 if __name__ == "__main__":
