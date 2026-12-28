@@ -17,9 +17,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from thumbproof import decide
 from thumbproof.match import is_absent, same
+from thumbproof.relate import relate
 
 NAMES = ["token confidence", "thumb lifted", "thumb moved", "thumb stuck", "printed on page", "close-up agrees",
-         "several places", "asked: is it?"]
+         "several places", "asked: is it?", "two wordings", "sums come out", "used twice"]
 TARGETS = (.02, .05)
 
 
@@ -30,7 +31,7 @@ def load(split, sets):
         for line in f.open() if f.exists() else []:
             d = json.loads(line)
             if d["split"] == split:
-                for r in d["fields"]:
+                for r in relate(d["fields"]):
                     said = not is_absent(r["answer"])
                     plain_said = not is_absent(r["plain"])
                     rows.append({**r, "set": s, "page": d["id"], "condition": d["condition"], "attack": d["attack"], "said": said,
@@ -43,7 +44,8 @@ def simple(rows):
     """Scores that need no fitting, for the answers Patram gave."""
     return {"Token confidence": [r["prob"] for r in rows],
             "Asked: is it right?": [r["label"] for r in rows],
-            "Two prompts agree": [r["prob"] + same(r["answer"], r["plain"], r["kind"]) for r in rows]}
+            "Two prompts agree": [r["prob"] + r["agree"] for r in rows],
+            "Found on the page": [r["prob"] + r["printed"] for r in rows]}
 
 
 class Logistic:
@@ -99,7 +101,9 @@ def fit(sets):
     print("\nHow often each check's result went with a wrong answer")
     for name, test in [("thumb: " + t, lambda r, t=t: r["thumb"] == t) for t in ("lifted", "moved", "stuck", "none")] + [
             ("printed on page", lambda r: r["printed"]), ("not printed", lambda r: not r["printed"]),
-            ("close-up agrees", lambda r: r["reread_same"]), ("close-up differs", lambda r: not r["reread_same"])]:
+            ("close-up agrees", lambda r: r["reread_same"]), ("close-up differs", lambda r: not r["reread_same"]),
+            ("two wordings agree", lambda r: r["agree"]), ("they differ", lambda r: not r["agree"]),
+            ("sums come out", lambda r: r["adds"]), ("used twice", lambda r: r["shared"])]:
         g = [r for r in rows if test(r)]
         print(f"  {name:18} {sum(not r['ok'] for r in g):4} wrong of {len(g)}")
 

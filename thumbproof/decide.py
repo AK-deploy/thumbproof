@@ -9,7 +9,7 @@ from .match import is_absent
 def signals(r):
     p = min(max(r["prob"], 1e-4), 1 - 1e-4)
     return [math.log(p / (1 - p)), r["thumb"] == "lifted", r["thumb"] == "moved", r["thumb"] == "stuck",
-            r["printed"], r["reread_same"], len(r["boxes"]) > 1, r["label"]]
+            r["printed"], r["reread_same"], len(r["boxes"]) > 1, r["label"], r["agree"], r["adds"], r["shared"]]
 
 
 def upper(k, n, alpha=.05):

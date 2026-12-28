@@ -5,10 +5,14 @@ import re
 from pathlib import Path
 
 from . import decide
+from .relate import relate
 
 POLICY = Path(__file__).resolve().parent.parent / "eval" / "policy.json"
 LIST = ("List every field label printed on this document that has a value or a blank next to it. "
         "One label per line, labels only, no values.")
+
+
+PLAIN = "What is the {name} on this document? Answer with just the value."
 
 
 def kind_of(name):
@@ -47,8 +51,10 @@ def check(reader, boxes, image, names=None, target=.02):
     page = reader.read(image)
     fields = [{"name": n, "type": kind_of(n)} for n in names] if names else find_fields(reader, page)
     lines, out = boxes(image), []
-    for r in examine(reader, image, fields, lines, page):
-        d = r.dict()
+    rows = [r.dict() for r in examine(reader, image, fields, lines, page)]
+    for d, p in zip(rows, reader.ask_many(page, [PLAIN.format(name=f["name"]) for f in fields])):
+        d["plain"] = p.text
+    for d in relate(rows):
         d["score"] = round(score(policy["weights"], d), 4)
         d["status"] = decide.status(d, d["score"], cut)
         out.append(d)

@@ -16,10 +16,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from PIL import Image
 
+from thumbproof.check import PLAIN
 from thumbproof.match import same
 from thumbproof.thumb import Boxes, examine
 
-PLAIN = "What is the {name} on this document? Answer with just the value."
 
 
 def free_memory():

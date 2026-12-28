@@ -14,6 +14,6 @@ def test_labels_are_cleaned_and_not_repeated():
 
 
 def test_a_better_reading_scores_higher():
-    w = [0, 1, 1, -1, -1, 1, 1, 0, 0]
-    good = {"prob": .9, "thumb": "lifted", "printed": True, "reread_same": True, "boxes": [1], "label": 1}
+    w = [0, 1, 1, -1, -1, 1, 1, 0, 0, 0, 0, 0]
+    good = {"prob": .9, "thumb": "lifted", "printed": True, "reread_same": True, "boxes": [1], "label": 1, "agree": True, "adds": True, "shared": False}
     assert score(w, good) > score(w, {**good, "thumb": "stuck", "printed": False})
