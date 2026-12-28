@@ -1,0 +1,38 @@
+name: deploy site
+
+on:
+  push:
+    branches: [main]
+    paths: [web/**, .github/workflows/deploy.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'AK-deploy/thumbproof' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: team_zPALilNLALESs4nqkm57xyIs
+      VERCEL_PROJECT_ID: prj_fKFbLFAbpqdfJ5AX4FKnTv8AfMth
+    steps:
+      - name: Token is set
+        if: env.VERCEL_TOKEN == ''
+        run: echo "::warning::Not deployed. Add the VERCEL_TOKEN secret to this repository."
+      - uses: actions/checkout@v5
+        if: env.VERCEL_TOKEN != ''
+      # Deployed from a copy without .git: Vercel's free plan blocks commits by anyone but the owner.
+      - name: Deploy
+        if: env.VERCEL_TOKEN != ''
+        run: |
+          mkdir "$RUNNER_TEMP/site"
+          git archive HEAD:web | tar -x -C "$RUNNER_TEMP/site"
+          cd "$RUNNER_TEMP/site"
+          npx --yes vercel@69 deploy --prod --yes --token "$VERCEL_TOKEN"
