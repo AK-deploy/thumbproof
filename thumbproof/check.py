@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 
 from . import decide
+from .place import situate
 from .relate import relate
 
 POLICY = Path(__file__).resolve().parent.parent / "eval" / "policy.json"
@@ -54,8 +55,9 @@ def check(reader, boxes, image, names=None, target=.02):
     rows = [r.dict() for r in examine(reader, image, fields, lines, page)]
     for d, p in zip(rows, reader.ask_many(page, [PLAIN.format(name=f["name"]) for f in fields])):
         d["plain"] = p.text
-    for d in relate(rows):
+    for d in situate(relate(rows), lines):
         d["score"] = round(score(policy["weights"], d), 4)
         d["status"] = decide.status(d, d["score"], cut)
+        d["why"] = decide.why(d) if d["status"] == "review" else []
         out.append(d)
     return out, lines

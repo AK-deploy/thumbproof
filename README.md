@@ -1,6 +1,6 @@
 # Thumbproof
 
-**Cover a number with your thumb. If the AI still says it, it was guessing.**
+**Cover a number with your thumb. If the AI still says it, it wasn't reading.**
 
 An entry for the Patram Innovision Hackathon by BharatGen, Track 3: Zero silent errors.
 Patram 1.5 reads the document. Every value comes back **accepted**, **for a person to check**, or **blank**.

@@ -6,10 +6,35 @@ import numpy as np
 from .match import is_absent
 
 
-def signals(r):
+# Evidence against an answer. Each strike counts the same; how much one strike costs is fitted on calibration pages.
+STRIKES = {
+    "no place": ("nowhere on the page", lambda r: r["thumb"] == "none"),
+    "stuck": ("still said when covered", lambda r: r["thumb"] == "stuck"),
+    "moved": ("changes when covered", lambda r: r["thumb"] == "moved"),
+    "wrong line": ("on another line", lambda r: r["line_differs"]),
+    "no label": ("the page never names this field", lambda r: not r["label_seen"] and r["kind"] not in ("date", "text")),
+    "close-up": ("close-up reads differently", lambda r: r["clash"]),
+    "loose digits": ("gaps between digits", lambda r: r["loose"]),
+    "used twice": ("same number for two fields", lambda r: r["shared"]),
+}
+# Weaker: a check that could not confirm, which is not the same as one that objects.
+DOUBTS = {
+    "not printed": lambda r: not r["printed"],
+    "close-up unclear": lambda r: not r["reread_same"],
+}
+
+
+def signals(r, skip=()):
     p = min(max(r["prob"], 1e-4), 1 - 1e-4)
-    return [math.log(p / (1 - p)), r["thumb"] == "lifted", r["thumb"] == "moved", r["thumb"] == "stuck",
-            r["printed"], r["reread_same"], len(r["boxes"]) > 1, r["label"], r["agree"], r["adds"], r["shared"]]
+    return [math.log(p / (1 - p)) if "confidence" not in skip else 0,
+            sum(bool(f(r)) for k, (_, f) in STRIKES.items() if k not in skip),
+            bool(r["adds"]) and "sums" not in skip,
+            sum(bool(f(r)) for k, f in DOUBTS.items() if k not in skip)]
+
+
+def why(r):
+    """Reasons to send an answer to a person, in plain words."""
+    return [say for say, f in STRIKES.values() if f(r)] or ["low confidence"]
 
 
 def upper(k, n, alpha=.05):

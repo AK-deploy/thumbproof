@@ -44,6 +44,11 @@ def plain(text):
     return re.sub(r"[^a-z0-9]", "", text.lower())
 
 
+def bare(text):
+    """A company name without the registration number printed in brackets after it."""
+    return plain(re.sub(r"\s*\([^()]*\d[^()]*\)?\s*$", "", text)) or plain(text)
+
+
 def same(a, b, kind="text"):
     if a is None or b is None or is_absent(a) or is_absent(b):
         return False
@@ -53,4 +58,4 @@ def same(a, b, kind="text"):
     if kind == "date":
         x, y = date(a), date(b)
         return x == y if x and y else plain(a) == plain(b)
-    return plain(a) == plain(b) and plain(a) != ""
+    return plain(a) != "" and (plain(a) == plain(b) or (kind == "text" and bare(a) == bare(b)))

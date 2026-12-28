@@ -9,6 +9,7 @@ The thumb shows where a value came from. It cannot show that the place was the r
 number offered as the customer's mobile lifts perfectly. So the value is also pointed at and asked about
 (`label`), and read again from a close-up that shows nothing else on the page (`reread`).
 """
+import math
 import re
 from dataclasses import asdict, dataclass, field
 
@@ -27,6 +28,7 @@ IS_IT = 'Is "{value}" the {name} on this document? Answer yes or no.'
 class Line:
     text: str
     box: tuple      # x0, y0, x1, y1
+    tilt: float = 0.0   # slope of the line in radians
 
 
 class Boxes:
@@ -42,7 +44,8 @@ class Boxes:
         lines = []
         for quad, text, _ in out or []:
             xs, ys = [p[0] for p in quad], [p[1] for p in quad]
-            lines.append(Line(text, (int(min(xs)), int(min(ys)), int(max(xs)), int(max(ys)))))
+            tilt = math.atan2(quad[1][1] - quad[0][1], quad[1][0] - quad[0][0])
+            lines.append(Line(text, (int(min(xs)), int(min(ys)), int(max(xs)), int(max(ys))), round(tilt, 4)))
         return lines
 
 

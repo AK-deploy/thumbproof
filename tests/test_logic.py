@@ -79,3 +79,8 @@ def test_a_misread_still_gets_a_place_to_check():
 
 def test_rows_come_back_in_order():
     assert read_rows("1 | 4,842.00\n2 | not clear\n4: 12", 4) == ["4,842.00", "not clear", "", "12"]
+
+
+def test_a_registration_number_in_brackets_is_not_a_different_company():
+    from thumbproof.match import same
+    assert same("Farmasi Maluri S/B(587628-V)", "FARMASI MALURI S/B") and not same("99 SPEED MART S/D (519537-X)", "99 SPEED MART S/B")

@@ -17,25 +17,30 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from thumbproof import decide
 from thumbproof.match import is_absent, same
+from thumbproof.place import situate
 from thumbproof.relate import relate
+from thumbproof.thumb import Line
 
-NAMES = ["token confidence", "thumb lifted", "thumb moved", "thumb stuck", "printed on page", "close-up agrees",
-         "several places", "asked: is it?", "two wordings", "sums come out", "used twice"]
-TARGETS = (.02, .05)
+NAMES = ["confidence", "strikes", "sums come out", "doubts"]
+TARGETS = (.01, .02, .05)
 
 
 def load(split, sets):
     rows = []
     for s in sets:
-        f = ROOT / "results" / f"{s}.jsonl"
+        f, b = ROOT / "results" / f"{s}.jsonl", ROOT / "results" / "lines" / f"{s}.jsonl"
+        seen = {}
+        for line in b.open() if b.exists() else []:
+            d = json.loads(line)
+            seen[d["id"]] = [Line(t, tuple(box), tilt) for t, box, tilt in d["lines"]]
         for line in f.open() if f.exists() else []:
             d = json.loads(line)
-            if d["split"] == split:
-                for r in relate(d["fields"]):
+            if d["split"] == split and d["id"] in seen:
+                for r in situate(relate(d["fields"]), seen[d["id"]]):
                     said = not is_absent(r["answer"])
                     plain_said = not is_absent(r["plain"])
                     rows.append({**r, "set": s, "page": d["id"], "condition": d["condition"], "attack": d["attack"], "said": said,
-                                 "ok": bool(said and r["correct"]), "plain_said": plain_said,
+                                 "ok": bool(said and r["truth"] is not None and same(r["answer"], r["truth"], r["kind"])), "plain_said": plain_said,
                                  "plain_ok": bool(plain_said and r["truth"] is not None and same(r["plain"], r["truth"], r["kind"]))})
     return rows
 
@@ -70,42 +75,78 @@ class Logistic:
         return (1 / (1 + np.exp(-(np.c_[np.ones(len(X)), np.asarray(X, float)] @ np.array(self.w))))).tolist()
 
 
-def held_out(rows, keep, folds=5):
-    """Score every calibration answer with a model that never saw its page."""
-    X = np.array([decide.signals(r) for r in rows], float)[:, keep]
+def held_out(rows, skip=(), folds=5, times=5):
+    """Score every calibration answer with models that never saw its page; averaged over several ways to split."""
+    X = np.array([decide.signals(r, skip) for r in rows], float)
     y = np.array([r["ok"] for r in rows])
-    pages = sorted({r["page"] for r in rows})
-    fold = {p: i % folds for i, p in enumerate(np.random.default_rng(0).permutation(pages))}
-    f, out = np.array([fold[r["page"]] for r in rows]), np.zeros(len(rows))
-    for k in range(folds):
-        if (f == k).any():
-            out[f == k] = Logistic().fit(X[f != k], y[f != k])(X[f == k])
+    pages, out = sorted({r["page"] for r in rows}), np.zeros(len(rows))
+    for seed in range(times):
+        fold = {p: i % folds for i, p in enumerate(np.random.default_rng(seed).permutation(pages))}
+        f = np.array([fold[r["page"]] for r in rows])
+        for k in range(folds):
+            if (f == k).any():
+                out[f == k] += np.array(Logistic().fit(X[f != k], y[f != k])(X[f == k])) / times
     return out.tolist()
 
 
 def fit(sets):
     rows = [r for r in load("calib", sets) if r["said"]]
-    y, everything = [r["ok"] for r in rows], list(range(len(NAMES)))
-    scores = {**simple(rows), "Thumbproof": held_out(rows, everything)}
+    y = [r["ok"] for r in rows]
+    scores = {**simple(rows), "Thumbproof": held_out(rows)}
     policy = {"fitted_on": {"sets": sets, "pages": len({r["page"] for r in rows}), "answers": len(rows), "wrong": y.count(False)},
               "signals": NAMES, "weights": Logistic().fit([decide.signals(r) for r in rows], y).w,
               "cut": {m: {str(t): decide.threshold(s, y, t) for t in TARGETS} for m, s in scores.items()}}
     (ROOT / "eval" / "policy.json").write_text(json.dumps(policy, indent=1))
     print(f"Calibration: {len(rows)} answers on {policy['fitted_on']['pages']} pages, {y.count(False)} wrong")
-    print("\nWithout each signal (area under the error curve on unseen calibration pages, lower is better)")
-    print(f"  {'all signals':18} {decide.aurc(scores['Thumbproof'], y):.4f}")
-    for i, n in enumerate(NAMES):
-        print(f"  no {n:15} {decide.aurc(held_out(rows, [k for k in everything if k != i]), y):.4f}")
-    for m in simple(rows):
-        print(f"  only {m:20} {decide.aurc(scores[m], y):.4f}")
-    print("\nHow often each check's result went with a wrong answer")
-    for name, test in [("thumb: " + t, lambda r, t=t: r["thumb"] == t) for t in ("lifted", "moved", "stuck", "none")] + [
-            ("printed on page", lambda r: r["printed"]), ("not printed", lambda r: not r["printed"]),
-            ("close-up agrees", lambda r: r["reread_same"]), ("close-up differs", lambda r: not r["reread_same"]),
-            ("two wordings agree", lambda r: r["agree"]), ("they differ", lambda r: not r["agree"]),
-            ("sums come out", lambda r: r["adds"]), ("used twice", lambda r: r["shared"])]:
-        g = [r for r in rows if test(r)]
-        print(f"  {name:18} {sum(not r['ok'] for r in g):4} wrong of {len(g)}")
+    print("weights:", ", ".join(f"{n} {w:+.2f}" for n, w in zip(["start"] + NAMES, policy["weights"])))
+    print("\nHeld-out calibration pages: area under the error curve (lower is better), and answers accepted (wrong) at each target")
+    print(f"  {'':24} {'area':>7}" + "".join(f"{f'{t:.0%} target':>15}" for t in TARGETS))
+
+    def line(name, s):
+        got = []
+        for t in TARGETS:
+            cut = decide.threshold(s, y, t)
+            ok = [o for o, v in zip(y, s) if cut is not None and v >= cut]
+            got.append(f"{len(ok) / len(y):.1%} ({ok.count(False)})")
+        print(f"  {name:24} {decide.aurc(s, y):7.4f}" + "".join(f"{g:>15}" for g in got))
+    for m, s in scores.items():
+        line(m, s)
+    for k in ["confidence", *decide.STRIKES, "sums", *decide.DOUBTS]:
+        line("without " + k, held_out(rows, (k,)))
+    print("\nHow often each check went with a wrong answer")
+    tests = {"thumb lifted": lambda r: r["thumb"] == "lifted", **{"strike: " + k: f for k, (_, f) in decide.STRIKES.items()},
+             "no strikes": lambda r: not any(f(r) for _, f in decide.STRIKES.values()), "sums come out": lambda r: r["adds"],
+             **{"doubt: " + k: f for k, f in decide.DOUBTS.items()}, "wordings differ": lambda r: not r["agree"]}
+    for name, f in tests.items():
+        g = [r for r in rows if f(r)]
+        print(f"  {name:24} {sum(not r['ok'] for r in g):4} wrong of {len(g)}")
+
+
+def spread(rows, take, times=2000):
+    """95% ranges for (share accepted, share wrong among accepted), drawing whole pages again and again."""
+    pages = sorted({r["page"] for r in rows})
+    count = {p: [0, 0, 0] for p in pages}
+    for r, t in zip(rows, take):
+        c = count[r["page"]]
+        c[0] += 1
+        c[1] += t
+        c[2] += t and not r["ok"]
+    c = np.array([count[p] for p in pages], float)
+    s = c[np.random.default_rng(0).integers(0, len(pages), (times, len(pages)))].sum(1)
+    q = lambda v: tuple(np.percentile(v, [2.5, 97.5]))
+    return q(s[:, 1] / s[:, 0]), q(s[:, 2] / np.maximum(s[:, 1], 1))
+
+
+def groups(rows, policy, target, by):
+    """The same policy, split by kind of damage or by trap."""
+    model, cut = Logistic(policy["weights"]), policy["cut"]["Thumbproof"][str(target)]
+    print(f"  {'':24} {'questions':>9} {'Patram wrong':>13} {'accepted':>9} {'wrong among them':>17}")
+    for g in sorted({str(r[by]) for r in rows}):
+        part = [r for r in rows if str(r[by]) == g]
+        said = [r for r in part if r["said"]]
+        v = model([decide.signals(r) for r in said]) if said else []
+        acc = [r["ok"] for r, x in zip(said, v) if cut is not None and x >= cut]
+        print(f"  {g[:24]:24} {len(part):9} {sum(not r['ok'] for r in said):13} {len(acc):9} {acc.count(False):17}")
 
 
 def table(rows, policy, target):
@@ -113,16 +154,34 @@ def table(rows, policy, target):
     model = Logistic(policy["weights"])
     scores = {**simple(said), "Thumbproof": model([decide.signals(r) for r in said]) if said else []}
     n = len(rows)
+    clean = [r["ok"] for r in said if not any(f(r) for _, f in decide.STRIKES.values())]
     out = [("Patram, plain question", sum(r["plain_said"] for r in rows), sum(r["plain_said"] and not r["plain_ok"] for r in rows), None),
            ("Patram, may say not found", len(said), sum(not r["ok"] for r in said), None)]
     for m, s in scores.items():
         cut = policy["cut"][m][str(target)]
         ok = [r["ok"] for r, v in zip(said, s) if cut is not None and v >= cut]
         out.append((m, len(ok), ok.count(False), decide.aurc(s, [r["ok"] for r in said]) if said else None))
+    out.append(("No strikes (nothing fitted)", len(clean), clean.count(False), None))
     print(f"  {'method':27} {'accepted':>14} {'wrong among them':>20} {'curve area':>11}")
     for m, a, w, area in out:
         rate = f"{w} ({100 * w / a:.1f}%)" if a else "-"
         print(f"  {m:27} {f'{a} of {n}':>14} {rate:>20} {f'{area:.4f}' if area is not None else '':>11}")
+    cut = policy["cut"]["Thumbproof"][str(target)]
+    score = dict(zip(map(id, said), scores["Thumbproof"]))
+    a, w = spread(rows, [cut is not None and score.get(id(r), -1) >= cut for r in rows])
+    print(f"  Thumbproof, 95% ranges over pages: accepts {a[0]:.0%} to {a[1]:.0%}, {w[0]:.1%} to {w[1]:.1%} of them wrong")
+
+
+def verdicts(split, sets, target=.02):
+    """One entry for every answer Patram gave: was it right, and would it be accepted."""
+    rows = [r for r in load(split, sets) if r["said"]]
+    if split == "calib":
+        score = held_out(rows)
+        cut = decide.threshold(score, [r["ok"] for r in rows], target)
+    else:
+        policy = json.loads((ROOT / "eval" / "policy.json").read_text())
+        score, cut = Logistic(policy["weights"])([decide.signals(r) for r in rows]), policy["cut"]["Thumbproof"][str(target)]
+    return [{"set": r["set"], "ok": r["ok"], "accept": cut is not None and v >= cut} for r, v in zip(rows, score)]
 
 
 def main():
@@ -143,6 +202,11 @@ def main():
                 print(f"\n{s}: {len(part)} questions on {len({r['page'] for r in part})} pages, "
                       f"{sum(r['truth'] is None for r in part)} with no answer on the page")
                 table(part, policy, t)
+        for by, title in (("condition", "Our worn pages, by damage"), ("attack", "Our worn pages, by trap")):
+            part = [r for r in rows if r["set"] == "stress"]
+            if part:
+                print(f"\n{title}")
+                groups(part, policy, t, by)
 
 
 if __name__ == "__main__":
