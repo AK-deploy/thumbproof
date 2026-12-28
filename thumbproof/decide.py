@@ -8,14 +8,14 @@ from .match import is_absent
 
 # Evidence against an answer. Each strike counts the same; how much one strike costs is fitted on calibration pages.
 STRIKES = {
-    "no place": ("nowhere on the page", lambda r: r["thumb"] == "none"),
-    "stuck": ("still said when covered", lambda r: r["thumb"] == "stuck"),
-    "moved": ("changes when covered", lambda r: r["thumb"] == "moved"),
-    "wrong line": ("on another line", lambda r: r["line_differs"]),
-    "no label": ("the page never names this field", lambda r: not r["label_seen"] and r["kind"] not in ("date", "text")),
-    "close-up": ("close-up reads differently", lambda r: r["clash"]),
-    "loose digits": ("gaps between digits", lambda r: r["loose"]),
-    "used twice": ("same number for two fields", lambda r: r["shared"]),
+    "no place": ("Nowhere on the page", lambda r: r["thumb"] == "none"),
+    "stuck": ("Said while covered", lambda r: r["thumb"] == "stuck"),
+    "moved": ("Changes when covered", lambda r: r["thumb"] == "moved"),
+    "wrong line": ("From another line", lambda r: r["line_differs"]),
+    "no label": ("No such label", lambda r: not r["label_seen"] and r["kind"] not in ("date", "text")),
+    "close-up": ("Close-up disagrees", lambda r: r["clash"]),
+    "loose digits": ("Gaps in the digits", lambda r: r["loose"]),
+    "used twice": ("Used twice", lambda r: r["shared"]),
 }
 # Weaker: a check that could not confirm, which is not the same as one that objects.
 DOUBTS = {
@@ -34,7 +34,7 @@ def signals(r, skip=()):
 
 def why(r):
     """Reasons to send an answer to a person, in plain words."""
-    return [say for say, f in STRIKES.values() if f(r)] or ["low confidence"]
+    return [say for say, f in STRIKES.values() if f(r)] or ["Unsure"]
 
 
 def upper(k, n, alpha=.05):

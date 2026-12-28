@@ -44,7 +44,7 @@ def score(weights, reading):
     return 1 / (1 + math.exp(-z))
 
 
-def check(reader, boxes, image, names=None, target=.02):
+def check(reader, boxes, image, names=None, target=.01):
     """Returns the checked values and the text boxes found on the page."""
     from .thumb import examine
     policy = json.loads(POLICY.read_text())

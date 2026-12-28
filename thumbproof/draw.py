@@ -1,10 +1,10 @@
-"""Put the result back on the page: a thumbprint, a yellow Check or a pink Blank beside each value."""
+"""Put the result back on the page: a thumbprint, a yellow Check or a pink Not found beside each value."""
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
 WEB = Path(__file__).resolve().parent.parent / "web"
-TAG = {"review": ("Check", "#ffd94f"), "abstain": ("Blank", "#f4a9b8")}
+TAG = {"review": ("Check", "#ffd94f"), "abstain": ("Not found", "#f4a9b8")}
 
 
 def label_line(name, lines):

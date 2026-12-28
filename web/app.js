@@ -5,7 +5,10 @@ let pages = [], page, under = null, touched = false, run = 0;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function say(field, text, gone) {
+const note = (f) => (f.state !== "check" ? "" : f.why + (f.really ? `. Really ${f.really}` : ""));
+
+function say(field, text, gone, more = "") {
+  $("note").textContent = more;
   $("field").textContent = field;
   value.textContent = text;
   value.className = (gone ? "gone " : "") + (text.length > 11 ? "long" : "");
@@ -20,7 +23,7 @@ function put(x, y) {
 
 function at(x, y) {
   const padX = page.w * .03, padY = page.h * .014;
-  return page.fields.find(({ box: b }) => b && x > b[0] - padX && x < b[2] + padX && y > b[1] - padY && y < b[3] + padY);
+  return page.fields.find(({ box, at: spot }) => { const b = box || spot; return b && x > b[0] - padX && x < b[2] + padX && y > b[1] - padY && y < b[3] + padY; });
 }
 
 const mid = (b) => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
@@ -28,23 +31,25 @@ const mid = (b) => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
 function cover(f) {
   if (f === under) return;
   const left = under;
+  if (f && left) mark(left);
   under = f;
-  if (f) return say(f.name, f.covered || f.answer, f.thumb === "lifted");
-  say(left.name, left.answer, false);
+  if (f && f.box) return say(f.name, f.covered || f.answer, f.thumb === "lifted");
+  if (f) { mark(f); return say(f.name, f.answer, false, note(f)); }
+  say(left.name, left.answer, false, note(left));
   mark(left);
 }
 
 function mark(f) {
   const id = "m-" + f.name.replace(/\W/g, "-");
-  if ($(id)) return;
-  const b = f.box || f.at, el = document.createElement("div");
+  if ($(id) || (f.state === "blank" && !f.at && !f.box && !f.y)) return;
+  const b = (f.state === "check" && f.at) || f.box || f.at, el = document.createElement("div");
   el.id = id;
   el.className = "mark " + f.state;
   const x = b ? b[2] : page.w * .53, y = b ? (b[1] + b[3]) / 2 : f.y;
   el.style.left = Math.min(90, (x / page.w) * 100 + (f.state === "stamped" ? (page.fields.indexOf(f) % 2 ? 8.5 : 4.5) : 2)) + "%";
   el.style.top = (y / page.h) * 100 + "%";
   el.style.setProperty("--tilt", ((f.name.length * 37) % 50) - 25 + "deg");
-  if (f.state !== "stamped") el.textContent = f.state === "check" ? "Check" : "Blank";
+  if (f.state !== "stamped") el.textContent = f.state === "check" ? "Check" : "Not found";
   marks.append(el);
 }
 
@@ -53,6 +58,7 @@ function open(i) {
   page = pages[i];
   under = null;
   marks.replaceChildren();
+  paper.style.setProperty("--shape", `${page.w}/${page.h}`);
   $("scan").src = page.image;
   $("scan").alt = page.alt;
   [...$("pages").children].forEach((b, j) => b.setAttribute("aria-current", j === i));
@@ -97,10 +103,11 @@ $("check").onclick = async () => {
   for (const f of page.fields) {
     if (mine !== run) return;
     if (f.box) { put(...mid(f.box)); cover(f); await wait(calm ? 0 : 420); if (mine !== run) return; cover(null); }
-    else { say(f.name, f.answer, false); mark(f); }
-    await wait(calm ? 0 : 150);
+    else { say(f.name, f.answer, false, note(f)); mark(f); }
+    await wait(calm ? 0 : f.state === "check" ? 900 : 150);
   }
   put(page.w * .8, page.h * .86);
+  say("signed", `${page.fields.filter((f) => f.state === "stamped").length} of ${page.fields.length}`, false);
 };
 
 // Once, before anyone touches it: show what a thumb does.
@@ -121,7 +128,7 @@ async function show(f) {
 fetch("pages.json").then((r) => r.json()).then((d) => {
   pages = d;
   for (const p of pages) p.fields.forEach((f, i) => {
-    if (f.box || f.at) return;
+    if (f.box || f.at || p.id.startsWith("cord")) return;
     const near = (k) => p.fields[k] && (p.fields[k].box || p.fields[k].at), a = near(i - 1), b = near(i + 1);
     f.y = a && b ? (mid(a)[1] + mid(b)[1]) / 2 : a ? mid(a)[1] + 70 : b ? mid(b)[1] - 70 : p.h / 2;
   });

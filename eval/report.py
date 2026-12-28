@@ -172,7 +172,7 @@ def table(rows, policy, target):
     print(f"  Thumbproof, 95% ranges over pages: accepts {a[0]:.0%} to {a[1]:.0%}, {w[0]:.1%} to {w[1]:.1%} of them wrong")
 
 
-def verdicts(split, sets, target=.02):
+def verdicts(split, sets, target=.01):
     """One entry for every answer Patram gave: was it right, and would it be accepted."""
     rows = [r for r in load(split, sets) if r["said"]]
     if split == "calib":

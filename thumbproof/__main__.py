@@ -18,7 +18,7 @@ def main():
     ap = argparse.ArgumentParser(prog="thumbproof", description="Read a document with Patram 1.5 and say which values to trust.")
     ap.add_argument("files", nargs="+")
     ap.add_argument("--fields", help="comma-separated; left out, Patram lists the fields itself")
-    ap.add_argument("--target", type=float, default=.02, choices=[.01, .02, .05], help="error rate allowed among accepted values")
+    ap.add_argument("--target", type=float, default=.01, choices=[.01, .02, .05], help="error rate allowed among accepted values")
     ap.add_argument("--out", help="folder for copies of the pages with the result stamped on")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
@@ -39,7 +39,7 @@ def main():
             if not a.json:
                 print(f"\n{f} page {i + 1}")
                 for r in rows:
-                    print(f"  {r['status']:8} {r['name'][:34]:34} {r['answer'][:44]:44} {', '.join(r['why'])}".rstrip())
+                    print(f"  {r['status']:8} {r['name'][:34]:34} {r['answer'][:44]:44} {', '.join(r['why']).lower()}".rstrip())
     if a.json:
         json.dump(everything, sys.stdout, indent=1, ensure_ascii=False)
 

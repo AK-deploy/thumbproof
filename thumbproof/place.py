@@ -92,11 +92,13 @@ def situate(fields, lines):
             (lx, ly), h = level(ln.box), tall(ln)
             if same(f["answer"], ln.text.split(":")[-1], f["kind"]) or (len(plain(f["answer"])) > 2 and plain(f["answer"]) in plain(ln.text)):
                 f["on_line"] = True
-            for b in f["boxes"]:
+            for b in list(f["boxes"]):
                 x, y = level(b)
                 row = abs(y - ly) < .75 * max(h, 10) and x > lx
                 under = 0 < y - ly < 3 * h and b[0] < ln.box[2] and b[2] > ln.box[0]
                 f["on_line"] |= row or under
+                if row or under:        # the place to stamp
+                    f["boxes"] = [b] + [o for o in f["boxes"] if o != b]
             for (x, y), _, o in spots:
                 if o is not ln and abs(y - ly) < .6 * max(h, 10) and x > lx and f["kind"] in ("money", "number", "id", "date") and digits(o.text):
                     other |= not same(f["answer"], o.text, f["kind"]) and plain(f["answer"]) not in plain(o.text)

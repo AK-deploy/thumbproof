@@ -18,4 +18,4 @@ def test_a_better_reading_scores_higher():
     w = [0, 1, -1, 1, -1]
     good = {"prob": .9, "kind": "money", "thumb": "lifted", "printed": True, "reread_same": True, "boxes": [1], "label": 1, "agree": True, "adds": True, "shared": False, "label_seen": True, "on_line": True, "line_differs": False, "clash": False, "loose": False}
     assert score(w, good) > score(w, {**good, "thumb": "stuck", "printed": False})
-    assert decide.why({**good, "thumb": "stuck"}) == ["still said when covered"] and decide.why(good) == ["low confidence"]
+    assert decide.why({**good, "thumb": "stuck"}) == ["Said while covered"] and decide.why(good) == ["Unsure"]
