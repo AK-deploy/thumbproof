@@ -1,7 +1,8 @@
-"""python -m thumbproof page.jpg [--fields "Consumer No., Amount payable"] [--target 0.02] [--json]"""
+"""python -m thumbproof page.jpg [--fields "Consumer No., Amount payable"] [--target 0.02] [--out folder] [--json]"""
 import argparse
 import json
 import sys
+from pathlib import Path
 
 from PIL import Image, ImageOps
 
@@ -18,9 +19,11 @@ def main():
     ap.add_argument("files", nargs="+")
     ap.add_argument("--fields", help="comma-separated; left out, Patram lists the fields itself")
     ap.add_argument("--target", type=float, default=.02, choices=[.02, .05], help="error rate allowed among accepted values")
+    ap.add_argument("--out", help="folder for copies of the pages with the result stamped on")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
     from .check import check
+    from .draw import stamp
     from .engine_mlx import PatramMLX
     from .thumb import Boxes
     reader, boxes = PatramMLX(max_crops=8), Boxes()
@@ -28,7 +31,10 @@ def main():
     everything = []
     for f in a.files:
         for i, im in enumerate(pages(f)):
-            rows = check(reader, boxes, im, names, a.target)
+            rows, lines = check(reader, boxes, im, names, a.target)
+            if a.out:
+                Path(a.out).mkdir(parents=True, exist_ok=True)
+                stamp(im, rows, lines).save(Path(a.out) / f"{Path(f).stem}-{i + 1}.jpg", quality=92)
             everything.append({"file": f, "page": i + 1, "fields": rows})
             if not a.json:
                 print(f"\n{f} page {i + 1}")

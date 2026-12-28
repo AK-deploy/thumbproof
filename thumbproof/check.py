@@ -40,15 +40,16 @@ def score(weights, reading):
 
 
 def check(reader, boxes, image, names=None, target=.02):
+    """Returns the checked values and the text boxes found on the page."""
     from .thumb import examine
     policy = json.loads(POLICY.read_text())
     cut = policy["cut"]["Thumbproof"][str(target)]
     page = reader.read(image)
     fields = [{"name": n, "type": kind_of(n)} for n in names] if names else find_fields(reader, page)
-    out = []
-    for r in examine(reader, image, fields, boxes(image), page):
+    lines, out = boxes(image), []
+    for r in examine(reader, image, fields, lines, page):
         d = r.dict()
         d["score"] = round(score(policy["weights"], d), 4)
         d["status"] = decide.status(d, d["score"], cut)
         out.append(d)
-    return out
+    return out, lines

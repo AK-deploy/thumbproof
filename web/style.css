@@ -24,7 +24,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #marks>*{position:absolute}
 .spot{border-radius:4px;cursor:none}
 .mark{pointer-events:none}
-.mark.stamped{width:4.5%;aspect-ratio:240/310;background:url(print.png) center/contain no-repeat;transform:translate(-50%,-50%) rotate(var(--tilt));mix-blend-mode:multiply;animation:press .28s cubic-bezier(.2,1.6,.4,1)}
+.mark.stamped{width:4.5%;aspect-ratio:240/310;background:url(stamp.png) center/contain no-repeat;transform:translate(-50%,-50%) rotate(var(--tilt));mix-blend-mode:multiply;animation:press .28s cubic-bezier(.2,1.6,.4,1)}
 .mark.check,.mark.blank{translate:0 -50%;padding:.32em .7em .22em;font-size:clamp(11px,1.05vw,16px);font-weight:700;line-height:1.1;box-shadow:0 3px 5px #0003;animation:drop .22s ease-out}
 .mark.check{background:var(--yellow)}
 .mark.blank{background:var(--pink)}

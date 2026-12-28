@@ -38,6 +38,7 @@ def main():
     ap.add_argument("--budget", type=float, default=1e9)
     ap.add_argument("--crops", type=int, default=8)
     ap.add_argument("--min-free", type=int, default=0, help="stop cleanly when free memory falls below this percent")
+    ap.add_argument("--reverse", action="store_true", help="start from the last page, to share a set between two machines")
     ap.add_argument("--out")
     a = ap.parse_args()
     folder = Path(a.folder)
@@ -47,6 +48,8 @@ def main():
             if m["split"] == a.split and m["id"] not in done]
     if a.only:
         todo = [m for part in a.only.split(",") for m in todo if part in m["id"]]
+    if a.reverse:
+        todo.reverse()
     if not todo:
         return print("complete")
     start = time.time()
